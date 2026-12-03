@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đăng nhập & Bàn Giao Nhanh</title>
+  <title>Login & Form Bàn Giao Nhanh</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     * {
@@ -17,15 +17,221 @@
       color: #1f2937;
       display: flex;
       justify-content: center;
+      align-items: center;
       min-height: 100vh;
+      transition: background 0.35s ease;
+    }
+    body.login-bg {
+      background:
+        radial-gradient(circle at 15% 20%, #00d2ff 0%, rgba(0, 210, 255, 0) 42%),
+        radial-gradient(circle at 82% 85%, #ff2a85 0%, rgba(255, 42, 133, 0) 46%),
+        radial-gradient(circle at 85% 18%, #7b2ff7 0%, rgba(123, 47, 247, 0) 45%),
+        linear-gradient(135deg, #0099f7 0%, #5b2ce6 52%, #241468 100%);
+      position: relative;
+      overflow-x: hidden;
     }
     .container {
       width: 100%;
-      max-width: 460px;
+      max-width: 500px;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      position: relative;
+      z-index: 2;
     }
+
+    /* HIỆU ỨNG KHỐI CẦU 3D CHO MÀN HÌNH LOGIN */
+    .orb-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      box-shadow: inset -10px -12px 24px rgba(13, 8, 48, 0.55), 0 14px 30px rgba(0, 0, 0, 0.25);
+    }
+    .orb-1 {
+      width: 110px;
+      height: 110px;
+      top: 10%;
+      left: 24%;
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #3b0764 78%);
+    }
+    .orb-2 {
+      width: 130px;
+      height: 130px;
+      top: 24%;
+      right: 18%;
+      background: radial-gradient(circle at 32% 28%, #67e8f9, #1e1b4b 78%);
+    }
+    .orb-3 {
+      width: 92px;
+      height: 92px;
+      bottom: 22%;
+      left: 16%;
+      background: radial-gradient(circle at 32% 28%, #22d3ee, #311068 78%);
+    }
+    .orb-4 {
+      width: 150px;
+      height: 150px;
+      bottom: 12%;
+      right: 16%;
+      background: radial-gradient(circle at 32% 28%, #60a5fa, #1e1b4b 80%);
+    }
+
+    /* KHUNG ĐĂNG NHẬP GLASSMORPHISM */
+    .glass-card {
+      width: 100%;
+      padding: 34px 30px 28px;
+      border-radius: 26px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: 0 24px 50px rgba(10, 12, 48, 0.35);
+      color: #ffffff;
+    }
+    .glass-title {
+      margin: 0 0 24px;
+      text-align: center;
+      font-size: 32px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+      text-shadow: 0 2px 10px rgba(15, 23, 42, 0.22);
+    }
+    .glass-group {
+      margin-bottom: 16px;
+    }
+    .glass-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+      font-size: 12px;
+    }
+    .glass-label-row label {
+      color: rgba(255, 255, 255, 0.92);
+      font-weight: 500;
+      font-size: 12px;
+    }
+    .glass-hint-link {
+      color: #fde047;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .glass-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .glass-input {
+      width: 100%;
+      padding: 12px 42px 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background-color: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    .glass-input::placeholder {
+      color: rgba(255, 255, 255, 0.72);
+    }
+    .glass-input:focus {
+      outline: none;
+      border-color: #facc15;
+      background-color: rgba(255, 255, 255, 0.32);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.25);
+    }
+    .btn-eye {
+      position: absolute;
+      right: 10px;
+      width: auto;
+      padding: 4px 6px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      color: #ffffff;
+      font-size: 15px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .btn-eye:hover {
+      background: transparent;
+      transform: none;
+      opacity: 0.85;
+    }
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 22px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.92);
+      cursor: pointer;
+      user-select: none;
+    }
+    .remember-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #facc15;
+      cursor: pointer;
+    }
+    .btn-login-yellow {
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #1f2937;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(245, 158, 11, 0.35);
+      transition: all 0.18s ease;
+    }
+    .btn-login-yellow:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+    .btn-login-yellow:active {
+      transform: translateY(0);
+    }
+    .btn-login-yellow:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .glass-status {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      text-align: center;
+      background-color: rgba(15, 23, 42, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+    .glass-status.error {
+      background-color: rgba(185, 28, 28, 0.65);
+      border-color: rgba(254, 202, 202, 0.55);
+    }
+    .glass-bottom-text {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .glass-bottom-text strong {
+      color: #fde047;
+    }
+
+    /* MÀN HÌNH CHÍNH (BÀN GIAO + DASHBOARD) */
     .card {
       width: 100%;
       background-color: #ffffff;
@@ -38,7 +244,7 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       padding-bottom: 12px;
       border-bottom: 1px solid #f1f5f9;
       gap: 12px;
@@ -65,11 +271,45 @@
       color: #374151;
       border: 1px solid #e5e7eb;
       box-shadow: none;
+      cursor: pointer;
     }
     .btn-logout:hover {
       background-color: #e5e7eb;
-      transform: none;
     }
+
+    /* THANH CHUYỂN TAB BÀN GIAO / DASHBOARD */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background-color: #f3f4f6;
+      padding: 5px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      border: 1px solid #e5e7eb;
+    }
+    .nav-tab-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background-color: transparent;
+      color: #4b5563;
+      cursor: pointer;
+      box-shadow: none;
+      transition: all 0.18s ease;
+    }
+    .nav-tab-btn:hover {
+      color: #111827;
+    }
+    .nav-tab-btn.active {
+      background-color: #ea582a;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(234, 88, 42, 0.26);
+    }
+
     .form-group {
       margin-bottom: 15px;
       position: relative;
@@ -87,7 +327,7 @@
       align-items: center;
       gap: 6px;
     }
-    label {
+    .card label {
       font-weight: 600;
       font-size: 13px;
       color: #374151;
@@ -111,10 +351,10 @@
       color: #c2410c;
       border: 1px solid #fdba74;
       box-shadow: none;
+      cursor: pointer;
     }
     .btn-scan:hover {
       background-color: #ffedd5;
-      transform: none;
     }
     .btn-scan.active {
       background-color: #111827;
@@ -172,10 +412,6 @@
       font-size: 11px;
       font-family: inherit;
       max-width: 190px;
-    }
-    .camera-select:focus {
-      outline: none;
-      border-color: #ea582a;
     }
     .viewport-wrap {
       position: relative;
@@ -268,11 +504,7 @@
       background-color: #1f2937;
       color: #f9fafb;
       border: 1px solid #4b5563;
-      box-shadow: none;
-    }
-    .btn-tool:hover {
-      background-color: #374151;
-      transform: none;
+      cursor: pointer;
     }
     .btn-tool.torch-on {
       background-color: #fff1eb;
@@ -288,14 +520,10 @@
       background-color: #ea582a;
       color: #ffffff;
       border: none;
-      box-shadow: none;
-    }
-    .btn-stop-scan:hover {
-      background-color: #d94a1e;
-      transform: none;
+      cursor: pointer;
     }
 
-    input[type="text"], input[type="password"], textarea {
+    .card input[type="text"], .card select, .card textarea {
       width: 100%;
       padding: 11px 14px;
       border: 1px solid #d1d5db;
@@ -306,19 +534,19 @@
       font-family: inherit;
       transition: all 0.18s ease;
     }
-    input[readonly] {
+    .card input[readonly] {
       background-color: #f9fafb;
       color: #4b5563;
     }
     textarea {
-      height: 155px;
+      height: 150px;
       resize: vertical;
       line-height: 1.45;
     }
-    input[type="text"]:hover, input[type="password"]:hover, textarea:hover {
+    .card input[type="text"]:hover, .card select:hover, textarea:hover {
       border-color: #fdba74;
     }
-    input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
+    .card input[type="text"]:focus, .card select:focus, textarea:focus {
       outline: none;
       border-color: #ea582a;
       box-shadow: 0 0 0 3px rgba(234, 88, 42, 0.15);
@@ -343,16 +571,6 @@
       color: #1f2937;
       cursor: pointer;
       border-bottom: 1px solid #f8fafc;
-      transition: background-color 0.15s ease;
-    }
-    .suggestion-item:first-child {
-      border-top-left-radius: 17px;
-      border-top-right-radius: 17px;
-    }
-    .suggestion-item:last-child {
-      border-bottom: none;
-      border-bottom-left-radius: 17px;
-      border-bottom-right-radius: 17px;
     }
     .suggestion-item:hover, .suggestion-item.active {
       background-color: #fff1eb;
@@ -365,7 +583,7 @@
       color: #6b7280;
       text-align: center;
     }
-    button {
+    .btn-primary-orange {
       width: 100%;
       padding: 12px 20px;
       background-color: #ea582a;
@@ -378,14 +596,11 @@
       box-shadow: 0 8px 18px rgba(234, 88, 42, 0.28);
       transition: all 0.18s ease;
     }
-    button:hover {
+    .btn-primary-orange:hover {
       background-color: #d94a1e;
       transform: translateY(-1px);
     }
-    button:active {
-      transform: translateY(0);
-    }
-    button:disabled {
+    .btn-primary-orange:disabled {
       background-color: #cbd5e1;
       color: #ffffff;
       box-shadow: none;
@@ -423,6 +638,127 @@
       margin-top: 6px;
       line-height: 1.4;
     }
+
+    /* GIAO DIỆN DASHBOARD THỐNG KÊ THEO NGÀY & NHÂN VIÊN */
+    .dash-filters {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .dash-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .summary-tile {
+      padding: 12px 14px;
+      border-radius: 18px;
+      background-color: #fffaf7;
+      border: 1px solid #fed7aa;
+    }
+    .summary-tile-label {
+      font-size: 11px;
+      color: #6b7280;
+      font-weight: 600;
+    }
+    .summary-tile-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ea582a;
+      margin-top: 3px;
+    }
+    .dash-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .btn-refresh-dash {
+      width: auto;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 999px;
+      background-color: #fff1eb;
+      color: #c2410c;
+      border: 1px solid #fdba74;
+      cursor: pointer;
+    }
+    .btn-refresh-dash:hover {
+      background-color: #ffedd5;
+    }
+    .dash-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 430px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .dash-item {
+      padding: 13px 14px;
+      border-radius: 18px;
+      border: 1px solid #e5e7eb;
+      background-color: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .dash-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .dash-nv-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .dash-date-tag {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+    .dash-count-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background-color: #ea582a;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    .dash-codes-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed #e5e7eb;
+    }
+    .code-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: #f3f4f6;
+      color: #1f2937;
+      border: 1px solid #e5e7eb;
+      word-break: break-all;
+    }
+    .dash-empty {
+      padding: 20px 14px;
+      text-align: center;
+      font-size: 13px;
+      color: #6b7280;
+      border-radius: 16px;
+      background-color: #f9fafb;
+      border: 1px dashed #d1d5db;
+    }
+
     .footer-note {
       padding: 11px 16px;
       background-color: #ffffff;
@@ -437,123 +773,219 @@
       color: #ea582a;
       font-weight: 600;
     }
+    body.login-bg .footer-note {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: rgba(255, 255, 255, 0.92);
+    }
+    body.login-bg .footer-note strong {
+      color: #fde047;
+    }
     .screen-hidden {
       display: none;
     }
   </style>
 </head>
-<body>
+<body class="login-bg">
+  <!-- NỀN KHỐI CẦU 3D CHO MÀN HÌNH LOGIN -->
+  <div class="orb-layer" id="orbLayer">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+
   <div class="container">
-    <!-- KHUNG ĐĂNG NHẬP RIÊNG -->
-    <div class="card" id="loginCard">
-      <div class="header">
-        <div>
-          <h2>Đăng Nhập Hệ Thống</h2>
-          <div class="sub-text">Đăng nhập đúng tài khoản để vào màn hình Bàn Giao</div>
-        </div>
-      </div>
+    <!-- KHUNG ĐĂNG NHẬP GLASSMORPHISM -->
+    <div class="glass-card" id="loginCard">
+      <h1 class="glass-title">Login</h1>
 
       <form id="loginForm" onsubmit="handleLoginSubmit(event)">
-        <div class="form-group">
-          <label for="loginUsername">Tài khoản *</label>
-          <input type="text" id="loginUsername" placeholder="Nhập tài khoản..." required autocomplete="username">
+        <div class="glass-group">
+          <div class="glass-label-row">
+            <label for="loginUsername">Username</label>
+          </div>
+          <div class="glass-input-wrap">
+            <input
+              type="text"
+              class="glass-input"
+              id="loginUsername"
+              placeholder="Nhập tài khoản..."
+              required
+              autocomplete="username"
+            >
+          </div>
         </div>
 
-        <div class="form-group">
-          <label for="loginPassword">Mật khẩu *</label>
-          <input type="password" id="loginPassword" placeholder="Nhập mật khẩu..." required autocomplete="current-password">
+        <div class="glass-group">
+          <div class="glass-label-row">
+            <label for="loginPassword">Password</label>
+            <span class="glass-hint-link">Tài khoản nội bộ</span>
+          </div>
+          <div class="glass-input-wrap">
+            <input
+              type="password"
+              class="glass-input"
+              id="loginPassword"
+              placeholder="Nhập mật khẩu..."
+              required
+              autocomplete="current-password"
+            >
+            <button
+              type="button"
+              class="btn-eye"
+              id="togglePwdBtn"
+              onclick="togglePasswordVisibility()"
+              title="Hiện / Ẩn mật khẩu"
+            >👁</button>
+          </div>
         </div>
 
-        <button type="submit" id="loginBtn">+ Đăng Nhập</button>
+        <label class="remember-row" for="rememberMe">
+          <input type="checkbox" id="rememberMe" checked>
+          <span>Remember me</span>
+        </label>
+
+        <button type="submit" class="btn-login-yellow" id="loginBtn">Login</button>
       </form>
 
-      <div id="loginStatus" class="status-box">Nhập tài khoản và mật khẩu để đăng nhập.</div>
+      <div id="loginStatus" class="glass-status">Nhập tài khoản và mật khẩu để truy cập hệ thống.</div>
+
+      <div class="glass-bottom-text">
+        Hệ thống Bàn Giao Lô Hàng • <strong>Quản lý kho</strong>
+      </div>
     </div>
 
-    <!-- MÀN HÌNH BÀN GIAO LÔ HÀNG -->
+    <!-- MÀN HÌNH CHÍNH SAU KHI ĐĂNG NHẬP -->
     <div class="card screen-hidden" id="appCard">
       <div class="header">
         <div>
-          <h2>Form Bàn Giao Nhanh</h2>
+          <h2>Quản Lý Bàn Giao Lô Hàng</h2>
           <div class="sub-text" id="currentUserText"></div>
         </div>
         <button type="button" class="btn-logout" onclick="handleLogout()">Đăng xuất</button>
       </div>
 
-      <form id="handoverForm" onsubmit="handleFormSubmit(event)">
-        <div class="form-group">
-          <label for="nguoiBanGiaoInput">Người bàn giao lô hàng</label>
-          <input type="text" id="nguoiBanGiaoInput" readonly>
-        </div>
+      <!-- THANH CHUYỂN TAB -->
+      <div class="nav-tabs">
+        <button type="button" class="nav-tab-btn active" id="tabHandoverBtn" onclick="switchAppTab('handover')">📦 Bàn Giao</button>
+        <button type="button" class="nav-tab-btn" id="tabDashboardBtn" onclick="switchAppTab('dashboard')">📊 Dashboard NV</button>
+      </div>
 
-        <div class="form-group" id="recipientGroup">
-          <div class="label-row">
-            <label for="nguoiNhan">Người nhận lô *</label>
+      <!-- TAB 1: FORM BÀN GIAO NHANH -->
+      <div id="handoverTabView">
+        <form id="handoverForm" onsubmit="handleFormSubmit(event)">
+          <div class="form-group">
+            <label for="nguoiBanGiaoInput">Người bàn giao lô hàng</label>
+            <input type="text" id="nguoiBanGiaoInput" readonly>
           </div>
-          <input
-            type="text"
-            id="nguoiNhan"
-            placeholder="Gõ tên hoặc mã NV để tìm gợi ý..."
-            required
-            autocomplete="off"
-          >
-          <div id="suggestionsBox" class="suggestions-box"></div>
-        </div>
 
-        <div class="form-group">
-          <div class="label-row">
-            <label for="maLoList">Mã lô *</label>
-            <div class="label-actions">
-              <button type="button" class="btn-scan" id="toggleScanBtn" onclick="toggleCameraScanner()">📷 Scan QR</button>
-              <span class="badge" id="codeCount">0 mã</span>
+          <div class="form-group" id="recipientGroup">
+            <div class="label-row">
+              <label for="nguoiNhan">Người nhận lô *</label>
             </div>
+            <input
+              type="text"
+              id="nguoiNhan"
+              placeholder="Gõ tên hoặc mã NV để tìm gợi ý..."
+              required
+              autocomplete="off"
+            >
+            <div id="suggestionsBox" class="suggestions-box"></div>
           </div>
 
-          <!-- KHUNG QUÉT CAMERA CHUYÊN NGHIỆP -->
-          <div class="scanner-panel screen-hidden" id="scannerPanel">
-            <div class="scanner-top">
-              <div class="scanner-live-pill">
-                <span class="live-dot"></span>
-                <span id="scanSessionCount">Đã quét: 0 mã</span>
+          <div class="form-group">
+            <div class="label-row">
+              <label for="maLoList">Mã lô *</label>
+              <div class="label-actions">
+                <button type="button" class="btn-scan" id="toggleScanBtn" onclick="toggleCameraScanner()">📷 Scan QR</button>
+                <span class="badge" id="codeCount">0 mã</span>
               </div>
-              <select id="cameraSelect" class="camera-select" onchange="onCameraChange()" aria-label="Chọn camera">
-                <option value="environment">Camera sau</option>
-                <option value="user">Camera trước</option>
-              </select>
             </div>
 
-            <div class="viewport-wrap">
-              <div id="qrReader"></div>
-              <div class="reticle-overlay">
-                <div class="reticle-box">
-                  <div class="scan-laser"></div>
+            <!-- KHUNG QUÉT CAMERA CHUYÊN NGHIỆP -->
+            <div class="scanner-panel screen-hidden" id="scannerPanel">
+              <div class="scanner-top">
+                <div class="scanner-live-pill">
+                  <span class="live-dot"></span>
+                  <span id="scanSessionCount">Đã quét: 0 mã</span>
+                </div>
+                <select id="cameraSelect" class="camera-select" onchange="onCameraChange()" aria-label="Chọn camera">
+                  <option value="environment">Camera sau</option>
+                  <option value="user">Camera trước</option>
+                </select>
+              </div>
+
+              <div class="viewport-wrap">
+                <div id="qrReader"></div>
+                <div class="reticle-overlay">
+                  <div class="reticle-box">
+                    <div class="scan-laser"></div>
+                  </div>
                 </div>
               </div>
+
+              <div class="scanner-last-box">
+                <span class="last-code-label">Mã vừa quét:</span>
+                <span class="last-code-value" id="lastScannedDisplay">Chưa có</span>
+              </div>
+
+              <div class="scanner-controls">
+                <div class="scanner-status-text" id="scanHintText">Đưa mã QR hoặc mã vạch vào khung ngắm để quét liên tục.</div>
+                <button type="button" class="btn-tool" id="torchBtn" onclick="toggleTorch()">🔦 Đèn flash</button>
+                <button type="button" class="btn-stop-scan" onclick="stopCameraScanner()">Tắt camera</button>
+              </div>
             </div>
 
-            <div class="scanner-last-box">
-              <span class="last-code-label">Mã vừa quét:</span>
-              <span class="last-code-value" id="lastScannedDisplay">Chưa có</span>
-            </div>
-
-            <div class="scanner-controls">
-              <div class="scanner-status-text" id="scanHintText">Đưa mã QR hoặc mã vạch vào khung ngắm để quét liên tục.</div>
-              <button type="button" class="btn-tool" id="torchBtn" onclick="toggleTorch()">🔦 Đèn flash</button>
-              <button type="button" class="btn-stop-scan" onclick="stopCameraScanner()">Tắt camera</button>
+            <textarea id="maLoList" placeholder="Quét QR, quét máy hoặc nhập nhiều mã lô, mỗi mã 1 dòng..." required autocomplete="off"></textarea>
+            <div class="hint">
+              • Mỗi dòng là 1 mã lô (hoặc bấm <b>📷 Scan QR</b> để quét bằng camera).<br>
+              • Nhấn <b>Ctrl + Enter</b> (hoặc bấm Lưu Bàn Giao) để lưu toàn bộ.
             </div>
           </div>
 
-          <textarea id="maLoList" placeholder="Quét QR, quét máy hoặc nhập nhiều mã lô, mỗi mã 1 dòng..." required autocomplete="off"></textarea>
-          <div class="hint">
-            • Mỗi dòng là 1 mã lô (hoặc bấm <b>📷 Scan QR</b> để quét bằng camera).<br>
-            • Nhấn <b>Ctrl + Enter</b> (hoặc bấm Lưu Bàn Giao) để lưu toàn bộ.
+          <button type="submit" class="btn-primary-orange" id="submitBtn">+ Lưu Bàn Giao</button>
+        </form>
+
+        <div id="status" class="status-box">Sẵn sàng ghi nhận bàn giao lô hàng.</div>
+      </div>
+
+      <!-- TAB 2: DASHBOARD THỐNG KÊ THEO TỪNG NV THEO TỪNG NGÀY -->
+      <div id="dashboardTabView" class="screen-hidden">
+        <div class="dash-filters">
+          <select id="dashDateFilter" onchange="renderDashboard()" aria-label="Lọc theo ngày">
+            <option value="ALL">Tất cả các ngày</option>
+          </select>
+          <input
+            type="text"
+            id="dashSearchInput"
+            placeholder="Tìm tên/mã NV hoặc mã lô..."
+            oninput="renderDashboard()"
+          >
+        </div>
+
+        <div class="dash-summary-grid">
+          <div class="summary-tile">
+            <div class="summary-tile-label">Tổng số lô tiếp nhận</div>
+            <div class="summary-tile-val" id="dashTotalLots">0</div>
+          </div>
+          <div class="summary-tile">
+            <div class="summary-tile-label">Số lượt NV nhận lô</div>
+            <div class="summary-tile-val" id="dashTotalStaff">0</div>
           </div>
         </div>
 
-        <button type="submit" id="submitBtn">+ Lưu Bàn Giao</button>
-      </form>
+        <div class="dash-toolbar">
+          <span class="sub-text" id="dashUpdatedText">Thống kê theo từng ngày & nhân viên</span>
+          <button type="button" class="btn-refresh-dash" id="refreshDashBtn" onclick="loadDashboardData()">↻ Làm mới</button>
+        </div>
 
-      <div id="status" class="status-box">Sẵn sàng ghi nhận bàn giao lô hàng.</div>
+        <div id="dashListContainer" class="dash-list">
+          <div class="dash-empty">Đang tải dữ liệu thống kê...</div>
+        </div>
+      </div>
     </div>
 
     <div class="footer-note">
@@ -565,11 +997,17 @@
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZjnbpHrTZX33cXEFSLoKK8iV3QnCmZtmAHXfI48kIn5YnEH3-FJ75y9K063BfPpg/exec';
     const SESSION_KEY = 'ban_giao_auth_user';
 
+    const orbLayer = document.getElementById('orbLayer');
     const loginCard = document.getElementById('loginCard');
     const appCard = document.getElementById('appCard');
     const loginStatus = document.getElementById('loginStatus');
     const currentUserText = document.getElementById('currentUserText');
     const nguoiBanGiaoInput = document.getElementById('nguoiBanGiaoInput');
+
+    const handoverTabView = document.getElementById('handoverTabView');
+    const dashboardTabView = document.getElementById('dashboardTabView');
+    const tabHandoverBtn = document.getElementById('tabHandoverBtn');
+    const tabDashboardBtn = document.getElementById('tabDashboardBtn');
 
     const nguoiNhanInput = document.getElementById('nguoiNhan');
     const suggestionsBox = document.getElementById('suggestionsBox');
@@ -585,10 +1023,18 @@
     const lastScannedDisplay = document.getElementById('lastScannedDisplay');
     const scanSessionCount = document.getElementById('scanSessionCount');
 
+    const dashDateFilter = document.getElementById('dashDateFilter');
+    const dashSearchInput = document.getElementById('dashSearchInput');
+    const dashTotalLots = document.getElementById('dashTotalLots');
+    const dashTotalStaff = document.getElementById('dashTotalStaff');
+    const dashUpdatedText = document.getElementById('dashUpdatedText');
+    const dashListContainer = document.getElementById('dashListContainer');
+
     let currentUser = null;
     let nhanVienList = [];
     let filteredList = [];
     let activeIndex = -1;
+    let dashboardRecords = [];
 
     let html5QrCode = null;
     let isScanning = false;
@@ -597,6 +1043,35 @@
     let lastScannedCode = '';
     let lastScannedTime = 0;
     let audioCtx = null;
+
+    function togglePasswordVisibility() {
+      const pwdInput = document.getElementById('loginPassword');
+      const toggleBtn = document.getElementById('togglePwdBtn');
+      if (pwdInput.type === 'password') {
+        pwdInput.type = 'text';
+        toggleBtn.textContent = '🙈';
+      } else {
+        pwdInput.type = 'password';
+        toggleBtn.textContent = '👁';
+      }
+    }
+
+    function switchAppTab(tabName) {
+      closeSuggestions();
+      if (tabName === 'dashboard') {
+        stopCameraScanner();
+        handoverTabView.classList.add('screen-hidden');
+        dashboardTabView.classList.remove('screen-hidden');
+        tabHandoverBtn.classList.remove('active');
+        tabDashboardBtn.classList.add('active');
+        loadDashboardData();
+      } else {
+        dashboardTabView.classList.add('screen-hidden');
+        handoverTabView.classList.remove('screen-hidden');
+        tabDashboardBtn.classList.remove('active');
+        tabHandoverBtn.classList.add('active');
+      }
+    }
 
     function playScanSound(isDuplicate) {
       try {
@@ -651,12 +1126,15 @@
         return;
       }
 
+      document.body.classList.remove('login-bg');
+      orbLayer.classList.add('screen-hidden');
       loginCard.classList.add('screen-hidden');
       appCard.classList.remove('screen-hidden');
       closeSuggestions();
 
       currentUserText.textContent = `Người bàn giao: ${personName}`;
       nguoiBanGiaoInput.value = personName;
+      switchAppTab('handover');
       loadNhanVienList();
       nguoiNhanInput.focus();
     }
@@ -665,15 +1143,18 @@
       stopCameraScanner();
       currentUser = null;
       closeSuggestions();
+
+      document.body.classList.add('login-bg');
+      orbLayer.classList.remove('screen-hidden');
       appCard.classList.add('screen-hidden');
       loginCard.classList.remove('screen-hidden');
 
       if (messageText) {
-        loginStatus.className = isError ? 'status-box error' : 'status-box';
+        loginStatus.className = isError ? 'glass-status error' : 'glass-status';
         loginStatus.textContent = messageText;
       } else {
-        loginStatus.className = 'status-box';
-        loginStatus.textContent = 'Nhập tài khoản và mật khẩu để đăng nhập.';
+        loginStatus.className = 'glass-status';
+        loginStatus.textContent = 'Nhập tài khoản và mật khẩu để truy cập hệ thống.';
       }
 
       document.getElementById('loginPassword').value = '';
@@ -687,6 +1168,7 @@
 
     function handleLogout() {
       sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(SESSION_KEY);
       openLoginScreen('Đã đăng xuất. Vui lòng đăng nhập lại.', false);
     }
 
@@ -695,10 +1177,11 @@
       const loginBtn = document.getElementById('loginBtn');
       const username = document.getElementById('loginUsername').value.trim();
       const password = document.getElementById('loginPassword').value.trim();
+      const rememberMe = document.getElementById('rememberMe').checked;
 
       loginBtn.disabled = true;
-      loginBtn.textContent = 'Đang kiểm tra...';
-      loginStatus.className = 'status-box';
+      loginBtn.textContent = 'Đang đăng nhập...';
+      loginStatus.className = 'glass-status';
       loginStatus.textContent = 'Đang xác thực tài khoản...';
 
       try {
@@ -717,17 +1200,138 @@
           throw new Error((res && res.message) || 'Sai tài khoản hoặc mật khẩu.');
         }
 
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(res.user));
+        const serialized = JSON.stringify(res.user);
+        if (rememberMe) {
+          localStorage.setItem(SESSION_KEY, serialized);
+          sessionStorage.removeItem(SESSION_KEY);
+        } else {
+          sessionStorage.setItem(SESSION_KEY, serialized);
+          localStorage.removeItem(SESSION_KEY);
+        }
+
         openAppScreen(res.user);
       } catch (err) {
-        loginStatus.className = 'status-box error';
+        loginStatus.className = 'glass-status error';
         loginStatus.textContent = '❌ ' + (err && err.message ? err.message : String(err));
       } finally {
         loginBtn.disabled = false;
-        loginBtn.textContent = '+ Đăng Nhập';
+        loginBtn.textContent = 'Login';
       }
     }
 
+    /* LOGIC DASHBOARD THỐNG KÊ */
+    async function loadDashboardData() {
+      const refreshBtn = document.getElementById('refreshDashBtn');
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = 'Đang tải...';
+      dashListContainer.innerHTML = '<div class="dash-empty">Đang tổng hợp dữ liệu từ Google Sheet...</div>';
+
+      try {
+        const url = `${SCRIPT_URL}?action=getDashboard&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        const json = await res.json();
+        if (!json || !json.success || !Array.isArray(json.data)) {
+          throw new Error((json && json.message) || 'Không tải được dữ liệu Dashboard.');
+        }
+
+        dashboardRecords = json.data;
+        populateDashboardDateFilter();
+        renderDashboard();
+        const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        dashUpdatedText.textContent = `Cập nhật lúc ${nowStr}`;
+      } catch (err) {
+        dashListContainer.innerHTML = `<div class="dash-empty">❌ Lỗi tải Dashboard: ${err && err.message ? err.message : String(err)}</div>`;
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = '↻ Làm mới';
+      }
+    }
+
+    function populateDashboardDateFilter() {
+      const previousSelected = dashDateFilter.value;
+      const uniqueDates = [...new Set(dashboardRecords.map(item => item.date).filter(Boolean))];
+
+      dashDateFilter.innerHTML = '<option value="ALL">Tất cả các ngày</option>';
+      uniqueDates.forEach(dateStr => {
+        const opt = document.createElement('option');
+        opt.value = dateStr;
+        opt.textContent = `Ngày ${dateStr}`;
+        dashDateFilter.appendChild(opt);
+      });
+
+      if (previousSelected && (previousSelected === 'ALL' || uniqueDates.includes(previousSelected))) {
+        dashDateFilter.value = previousSelected;
+      } else if (uniqueDates.length > 0) {
+        dashDateFilter.value = uniqueDates[0];
+      }
+    }
+
+    function renderDashboard() {
+      const selectedDate = dashDateFilter.value;
+      const queryNorm = normalizeText(dashSearchInput.value);
+
+      const filtered = dashboardRecords.filter(item => {
+        const matchDate = selectedDate === 'ALL' || item.date === selectedDate;
+        if (!matchDate) return false;
+        if (!queryNorm) return true;
+
+        const nvNorm = normalizeText(item.nhanVien);
+        const codesNorm = normalizeText((item.codes || []).join(' '));
+        return nvNorm.includes(queryNorm) || codesNorm.includes(queryNorm);
+      });
+
+      const totalLots = filtered.reduce((sum, item) => sum + Number(item.count || 0), 0);
+      dashTotalLots.textContent = totalLots;
+      dashTotalStaff.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        dashListContainer.innerHTML = '<div class="dash-empty">Chưa có dữ liệu bàn giao phù hợp bộ lọc.</div>';
+        return;
+      }
+
+      dashListContainer.innerHTML = '';
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'dash-item';
+
+        const top = document.createElement('div');
+        top.className = 'dash-item-top';
+
+        const info = document.createElement('div');
+        const nameEl = document.createElement('div');
+        nameEl.className = 'dash-nv-name';
+        nameEl.textContent = item.nhanVien;
+
+        const dateEl = document.createElement('div');
+        dateEl.className = 'dash-date-tag';
+        dateEl.textContent = `Ngày tiếp nhận: ${item.date}`;
+
+        info.appendChild(nameEl);
+        info.appendChild(dateEl);
+
+        const countPill = document.createElement('span');
+        countPill.className = 'dash-count-pill';
+        countPill.textContent = `${item.count} lô`;
+
+        top.appendChild(info);
+        top.appendChild(countPill);
+
+        const codesWrap = document.createElement('div');
+        codesWrap.className = 'dash-codes-wrap';
+        (item.codes || []).forEach(code => {
+          const chip = document.createElement('span');
+          chip.className = 'code-chip';
+          chip.textContent = code;
+          codesWrap.appendChild(chip);
+        });
+
+        card.appendChild(top);
+        card.appendChild(codesWrap);
+        dashListContainer.appendChild(card);
+      });
+    }
+
+    /* LOGIC CAMERA SCAN QR */
     async function populateCameraDevices() {
       if (typeof Html5Qrcode === 'undefined' || !Html5Qrcode.getCameras) return;
       try {
@@ -1037,7 +1641,7 @@
 
     window.onload = function() {
       try {
-        const saved = sessionStorage.getItem(SESSION_KEY);
+        const saved = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
         if (saved) {
           const parsedUser = JSON.parse(saved);
           if (parsedUser && parsedUser.username) {

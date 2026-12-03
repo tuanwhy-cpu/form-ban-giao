@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Bàn Giao Nhanh</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      margin: 0;
+      padding: 18px;
+      background-color: #f4f7f5;
+      color: #263238;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      height: fit-content;
+      background-color: #ffffff;
+      border: 1px solid #e2ece6;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(38, 50, 56, 0.06);
+    }
+    .header {
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eef4f0;
+    }
+    .header h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: #1f3a2d;
+    }
+    .form-group {
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    label {
+      font-weight: 600;
+      font-size: 13px;
+      color: #37474f;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      background-color: #e3f2fd;
+      color: #1565c0;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cfd8dc;
+      border-radius: 12px;
+      font-size: 14px;
+      background-color: #fafcfb;
+      color: #263238;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    textarea {
+      height: 165px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+    input[type="text"]:hover, textarea:hover {
+      border-color: #a5d6a7;
+      background-color: #ffffff;
+    }
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: #43a047;
+      box-shadow: 0 0 0 3px rgba(67, 160, 71, 0.14);
+    }
+    .suggestions-box {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      max-height: 185px;
+      overflow-y: auto;
+      background-color: #ffffff;
+      border: 1px solid #c8e6c9;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(38, 50, 56, 0.12);
+      z-index: 99;
+      display: none;
+    }
+    .suggestion-item {
+      padding: 9px 12px;
+      font-size: 13px;
+      color: #263238;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f2;
+      transition: background-color 0.15s ease;
+    }
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+    .suggestion-item:hover, .suggestion-item.active {
+      background-color: #e8f5e9;
+      color: #1b5e20;
+      font-weight: 500;
+    }
+    .suggestion-empty {
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #78909c;
+      text-align: center;
+    }
+    button {
+      width: 100%;
+      padding: 12px 14px;
+      background-color: #4caf50;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(76, 175, 80, 0.22);
+      transition: all 0.2s ease;
+    }
+    button:hover {
+      background-color: #43a047;
+      transform: translateY(-1px);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+    button:disabled {
+      background-color: #b0bec5;
+      box-shadow: none;
+      transform: none;
+      cursor: not-allowed;
+    }
+    #status {
+      margin-top: 14px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      display: none;
+      line-height: 1.45;
+    }
+    .success {
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #c8e6c9;
+    }
+    .warning {
+      background-color: #fff8e1;
+      color: #8d6e00;
+      border: 1px solid #ffecb3;
+    }
+    .error {
+      background-color: #ffebee;
+      color: #c62828;
+      border: 1px solid #ffcdd2;
+    }
+    .hint {
+      font-size: 11px;
+      color: #607d8b;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+    .footer-note {
+      margin-top: 14px;
+      padding: 9px 12px;
+      background-color: #eef5f0;
+      border: 1px solid #d7e7dc;
+      border-radius: 12px;
+      font-size: 12px;
+      color: #455a64;
+      text-align: center;
+    }
+    .footer-note strong {
+      color: #2e7d32;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h2>Form Bàn Giao Nhanh</h2>
+    </div>
+
+    <form id="handoverForm" onsubmit="handleFormSubmit(event)">
+      <div class="form-group">
+        <div class="label-row">
+          <label for="nguoiNhan">Người nhận lô *</label>
+        </div>
+        <input
+          type="text"
+          id="nguoiNhan"
+          placeholder="Gõ tên hoặc mã NV để tìm gợi ý..."
+          required
+          autocomplete="off"
+        >
+        <div id="suggestionsBox" class="suggestions-box"></div>
+      </div>
+
+      <div class="form-group">
+        <div class="label-row">
+          <label for="maLoList">Mã lô *</label>
+          <span class="badge" id="codeCount">0 mã</span>
+        </div>
+        <textarea id="maLoList" placeholder="Quét hoặc nhập nhiều mã lô, mỗi mã 1 dòng..." required autocomplete="off"></textarea>
+        <div class="hint">
+          • Mỗi dòng là 1 mã lô.<br>
+          • Nhấn <b>Ctrl + Enter</b> (hoặc bấm Lưu Bàn Giao) để lưu toàn bộ.
+        </div>
+      </div>
+
+      <button type="submit" id="submitBtn">Lưu Bàn Giao</button>
+    </form>
+
+    <div id="status"></div>
+
+    <div class="footer-note">
+      Người lập / Ghi chú: <strong>F3198_Dương Văn Tuấn</strong>
+    </div>
+  </div>
+
+  <script>
+    // DÁN LINK WEB APP GOOGLE APPS SCRIPT CỦA BẠN VÀO DƯỚI ĐÂY:
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZjnbpHrTZX33cXEFSLoKK8iV3QnCmZtmAHXfI48kIn5YnEH3-FJ75y9K063BfPpg/exec';
+
+    const nguoiNhanInput = document.getElementById('nguoiNhan');
+    const suggestionsBox = document.getElementById('suggestionsBox');
+    const maLoTextarea = document.getElementById('maLoList');
+    const codeCountBadge = document.getElementById('codeCount');
+
+    let nhanVienList = [];
+    let filteredList = [];
+    let activeIndex = -1;
+
+    function normalizeText(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase()
+        .trim();
+    }
+
+    function renderSuggestions(query) {
+      const qNorm = normalizeText(query);
+      if (!qNorm) {
+        filteredList = nhanVienList.slice(0, 30);
+      } else {
+        filteredList = nhanVienList.filter(name =>
+          normalizeText(name).includes(qNorm)
+        );
+      }
+
+      activeIndex = -1;
+      suggestionsBox.innerHTML = '';
+
+      if (filteredList.length === 0) {
+        suggestionsBox.innerHTML = '<div class="suggestion-empty">Không tìm thấy nhân viên phù hợp</div>';
+        suggestionsBox.style.display = 'block';
+        return;
+      }
+
+      filteredList.forEach((name, idx) => {
+        const item = document.createElement('div');
+        item.className = 'suggestion-item';
+        item.textContent = name;
+        item.addEventListener('mousedown', function(e) {
+          e.preventDefault();
+          selectSuggestion(name);
+        });
+        item.addEventListener('mouseover', function() {
+          setActiveSuggestion(idx);
+        });
+        suggestionsBox.appendChild(item);
+      });
+
+      suggestionsBox.style.display = 'block';
+    }
+
+    function setActiveSuggestion(idx) {
+      const items = suggestionsBox.querySelectorAll('.suggestion-item');
+      items.forEach(el => el.classList.remove('active'));
+      if (idx >= 0 && idx < items.length) {
+        activeIndex = idx;
+        items[idx].classList.add('active');
+        items[idx].scrollIntoView({ block: 'nearest' });
+      } else {
+        activeIndex = -1;
+      }
+    }
+
+    function selectSuggestion(name) {
+      nguoiNhanInput.value = name;
+      suggestionsBox.style.display = 'none';
+      activeIndex = -1;
+      maLoTextarea.focus();
+    }
+
+    nguoiNhanInput.addEventListener('focus', function() {
+      renderSuggestions(nguoiNhanInput.value);
+    });
+
+    nguoiNhanInput.addEventListener('input', function() {
+      renderSuggestions(nguoiNhanInput.value);
+    });
+
+    nguoiNhanInput.addEventListener('keydown', function(e) {
+      const isOpen = suggestionsBox.style.display === 'block';
+      if (!isOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        renderSuggestions(nguoiNhanInput.value);
+        return;
+      }
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (filteredList.length > 0) {
+          setActiveSuggestion((activeIndex + 1) % filteredList.length);
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (filteredList.length > 0) {
+          setActiveSuggestion((activeIndex - 1 + filteredList.length) % filteredList.length);
+        }
+      } else if (e.key === 'Enter' && isOpen && activeIndex >= 0 && filteredList[activeIndex]) {
+        e.preventDefault();
+        selectSuggestion(filteredList[activeIndex]);
+      } else if (e.key === 'Escape') {
+        suggestionsBox.style.display = 'none';
+      }
+    });
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.form-group')) {
+        suggestionsBox.style.display = 'none';
+      }
+    });
+
+    function parseCodes(text) {
+      return String(text || '')
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function updateCodeCount() {
+      const count = parseCodes(maLoTextarea.value).length;
+      codeCountBadge.textContent = `${count} mã`;
+    }
+
+    maLoTextarea.addEventListener('input', updateCodeCount);
+
+    maLoTextarea.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('handoverForm').requestSubmit();
+      }
+    });
+
+    window.onload = async function() {
+      if (!SCRIPT_URL || SCRIPT_URL.includes('YOUR_DEPLOYMENT_ID')) {
+        nguoiNhanInput.placeholder = 'Chưa cấu hình SCRIPT_URL';
+        return;
+      }
+
+      nguoiNhanInput.placeholder = 'Đang tải danh sách nhân viên...';
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getNhanVien`);
+        const json = await res.json();
+        if (json && json.success && Array.isArray(json.data)) {
+          nhanVienList = json.data;
+        }
+      } catch (err) {
+        console.error('Lỗi tải danh sách NV:', err);
+      } finally {
+        nguoiNhanInput.placeholder = 'Gõ tên hoặc mã NV để tìm gợi ý...';
+      }
+    };
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const statusDiv = document.getElementById('status');
+      const nguoiNhanVal = String(nguoiNhanInput.value || '').trim();
+
+      if (!SCRIPT_URL || SCRIPT_URL.includes('YOUR_DEPLOYMENT_ID')) {
+        statusDiv.style.display = 'block';
+        statusDiv.className = 'error';
+        statusDiv.textContent = '❌ Bạn chưa dán link Web App vào biến SCRIPT_URL trong index.html.';
+        return;
+      }
+
+      const codes = parseCodes(maLoTextarea.value);
+      if (!nguoiNhanVal) {
+        statusDiv.style.display = 'block';
+        statusDiv.className = 'error';
+        statusDiv.textContent = '❌ Vui lòng nhập hoặc chọn Người nhận lô.';
+        return;
+      }
+      if (codes.length === 0) {
+        statusDiv.style.display = 'block';
+        statusDiv.className = 'error';
+        statusDiv.textContent = '❌ Vui lòng nhập ít nhất 1 mã lô.';
+        return;
+      }
+
+      const formData = {
+        nguoiNhan: nguoiNhanVal,
+        maLoList: codes.join('\n'),
+        codes: codes
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Đang lưu...';
+
+      try {
+        // Dùng text/plain để tránh lỗi CORS preflight khi gọi Google Apps Script Web App
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(formData)
+        });
+
+        const res = await response.json();
+        if (!res || !res.success) {
+          throw new Error((res && res.message) || 'Lưu dữ liệu thất bại.');
+        }
+
+        const rowRangeText = res.startRow === res.endRow
+          ? `dòng <b>${res.startRow}</b>`
+          : `dòng <b>${res.startRow} - ${res.endRow}</b>`;
+
+        statusDiv.style.display = 'block';
+        if (res.duplicateCodes && res.duplicateCodes.length > 0) {
+          const uniqueDupes = [...new Set(res.duplicateCodes)];
+          statusDiv.className = 'warning';
+          statusDiv.innerHTML =
+            `🔴 Đã lưu <b>${res.count}</b> mã (${rowRangeText}). Tô đỏ dòng <b>${res.duplicateRows.join(', ')}</b> do trùng mã: <b>${uniqueDupes.join(', ')}</b>`;
+        } else {
+          statusDiv.className = 'success';
+          statusDiv.innerHTML = `✅ Đã lưu <b>${res.count}</b> mã vào ${rowRangeText}`;
+        }
+
+        maLoTextarea.value = '';
+        updateCodeCount();
+        maLoTextarea.focus();
+      } catch (err) {
+        statusDiv.style.display = 'block';
+        statusDiv.className = 'error';
+        statusDiv.textContent = '❌ Lỗi: ' + (err && err.message ? err.message : String(err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Lưu Bàn Giao';
+      }
+    }
+  </script>
+</body>
+</html>

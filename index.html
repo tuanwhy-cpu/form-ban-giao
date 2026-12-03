@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Đăng nhập & Bàn Giao Nhanh</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -78,6 +79,12 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 7px;
+      gap: 8px;
+    }
+    .label-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     label {
       font-weight: 600;
@@ -92,6 +99,63 @@
       border: 1px solid #fed7aa;
       padding: 3px 11px;
       border-radius: 999px;
+    }
+    .btn-scan {
+      width: auto;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 999px;
+      background-color: #fff1eb;
+      color: #c2410c;
+      border: 1px solid #fdba74;
+      box-shadow: none;
+    }
+    .btn-scan:hover {
+      background-color: #ffedd5;
+      transform: none;
+    }
+    .btn-scan.active {
+      background-color: #111827;
+      color: #ffffff;
+      border-color: #111827;
+    }
+    .scanner-panel {
+      margin-bottom: 12px;
+      padding: 12px;
+      border-radius: 18px;
+      border: 1px solid #fed7aa;
+      background-color: #fffaf7;
+    }
+    #qrReader {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background-color: #111827;
+      min-height: 60px;
+    }
+    .scanner-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 11px;
+      color: #6b7280;
+      gap: 8px;
+    }
+    .btn-stop-scan {
+      width: auto;
+      padding: 5px 12px;
+      font-size: 11px;
+      border-radius: 999px;
+      background-color: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      box-shadow: none;
+    }
+    .btn-stop-scan:hover {
+      background-color: #e5e7eb;
+      transform: none;
     }
     input[type="text"], input[type="password"], textarea {
       width: 100%;
@@ -109,7 +173,7 @@
       color: #4b5563;
     }
     textarea {
-      height: 165px;
+      height: 155px;
       resize: vertical;
       line-height: 1.45;
     }
@@ -131,7 +195,7 @@
       background-color: #ffffff;
       border: 1px solid #fed7aa;
       border-radius: 18px;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
       z-index: 99;
       display: none;
     }
@@ -268,7 +332,7 @@
       <div id="loginStatus" class="status-box">Nhập tài khoản và mật khẩu để đăng nhập.</div>
     </div>
 
-    <!-- MÀN HÌNH BÀN GIAO LÔ HÀNG (CHỈ HIỆN KHI ĐĂNG NHẬP ĐÚNG) -->
+    <!-- MÀN HÌNH BÀN GIAO LÔ HÀNG -->
     <div class="card screen-hidden" id="appCard">
       <div class="header">
         <div>
@@ -301,11 +365,23 @@
         <div class="form-group">
           <div class="label-row">
             <label for="maLoList">Mã lô *</label>
-            <span class="badge" id="codeCount">0 mã</span>
+            <div class="label-actions">
+              <button type="button" class="btn-scan" id="toggleScanBtn" onclick="toggleCameraScanner()">📷 Scan QR</button>
+              <span class="badge" id="codeCount">0 mã</span>
+            </div>
           </div>
-          <textarea id="maLoList" placeholder="Quét hoặc nhập nhiều mã lô, mỗi mã 1 dòng..." required autocomplete="off"></textarea>
+
+          <div class="scanner-panel screen-hidden" id="scannerPanel">
+            <div id="qrReader"></div>
+            <div class="scanner-bar">
+              <span id="scanHintText">Đưa mã QR / mã vạch vào khung camera để quét liên tục.</span>
+              <button type="button" class="btn-stop-scan" onclick="stopCameraScanner()">Tắt camera</button>
+            </div>
+          </div>
+
+          <textarea id="maLoList" placeholder="Quét QR, quét máy hoặc nhập nhiều mã lô, mỗi mã 1 dòng..." required autocomplete="off"></textarea>
           <div class="hint">
-            • Mỗi dòng là 1 mã lô.<br>
+            • Mỗi dòng là 1 mã lô (hoặc bấm <b>📷 Scan QR</b> để quét bằng camera).<br>
             • Nhấn <b>Ctrl + Enter</b> (hoặc bấm Lưu Bàn Giao) để lưu toàn bộ.
           </div>
         </div>
@@ -337,10 +413,19 @@
     const codeCountBadge = document.getElementById('codeCount');
     const submitBtn = document.getElementById('submitBtn');
 
+    const scannerPanel = document.getElementById('scannerPanel');
+    const toggleScanBtn = document.getElementById('toggleScanBtn');
+    const scanHintText = document.getElementById('scanHintText');
+
     let currentUser = null;
     let nhanVienList = [];
     let filteredList = [];
     let activeIndex = -1;
+
+    let html5QrCode = null;
+    let isScanning = false;
+    let lastScannedCode = '';
+    let lastScannedTime = 0;
 
     function closeSuggestions() {
       suggestionsBox.style.display = 'none';
@@ -367,6 +452,7 @@
     }
 
     function openLoginScreen(messageText, isError) {
+      stopCameraScanner();
       currentUser = null;
       closeSuggestions();
       appCard.classList.add('screen-hidden');
@@ -430,6 +516,85 @@
         loginBtn.disabled = false;
         loginBtn.textContent = '+ Đăng Nhập';
       }
+    }
+
+    function appendScannedCode(rawCode) {
+      const code = String(rawCode || '').trim();
+      if (!code) return;
+
+      const now = Date.now();
+      if (code === lastScannedCode && now - lastScannedTime < 1500) {
+        return;
+      }
+      lastScannedCode = code;
+      lastScannedTime = now;
+
+      const existingCodes = parseCodes(maLoTextarea.value);
+      if (existingCodes.includes(code)) {
+        scanHintText.textContent = `Mã "${code}" đã có trong danh sách.`;
+        return;
+      }
+
+      existingCodes.push(code);
+      maLoTextarea.value = existingCodes.join('\n');
+      updateCodeCount();
+      scanHintText.textContent = `Đã quét thêm mã: ${code}`;
+    }
+
+    async function toggleCameraScanner() {
+      if (isScanning) {
+        await stopCameraScanner();
+      } else {
+        await startCameraScanner();
+      }
+    }
+
+    async function startCameraScanner() {
+      if (isScanning) return;
+      if (typeof Html5Qrcode === 'undefined') {
+        scanHintText.textContent = 'Không tải được thư viện quét QR. Kiểm tra kết nối mạng.';
+        scannerPanel.classList.remove('screen-hidden');
+        return;
+      }
+
+      scannerPanel.classList.remove('screen-hidden');
+      toggleScanBtn.classList.add('active');
+      toggleScanBtn.textContent = '⏹ Đang quét';
+      scanHintText.textContent = 'Đang khởi động camera...';
+
+      try {
+        if (!html5QrCode) {
+          html5QrCode = new Html5Qrcode('qrReader');
+        }
+        await html5QrCode.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          function(decodedText) {
+            appendScannedCode(decodedText);
+          },
+          function() {}
+        );
+        isScanning = true;
+        scanHintText.textContent = 'Camera đang bật. Đưa mã QR / mã vạch vào khung quét.';
+      } catch (err) {
+        isScanning = false;
+        toggleScanBtn.classList.remove('active');
+        toggleScanBtn.textContent = '📷 Scan QR';
+        scanHintText.textContent = 'Không mở được camera: ' + (err && err.message ? err.message : 'Vui lòng cấp quyền camera hoặc dùng HTTPS.');
+      }
+    }
+
+    async function stopCameraScanner() {
+      scannerPanel.classList.add('screen-hidden');
+      toggleScanBtn.classList.remove('active');
+      toggleScanBtn.textContent = '📷 Scan QR';
+
+      if (html5QrCode && isScanning) {
+        try {
+          await html5QrCode.stop();
+        } catch (err) {}
+      }
+      isScanning = false;
     }
 
     function normalizeText(str) {

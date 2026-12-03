@@ -80,6 +80,7 @@
       align-items: center;
       margin-bottom: 7px;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .label-actions {
       display: flex;
@@ -102,7 +103,7 @@
     }
     .btn-scan {
       width: auto;
-      padding: 4px 12px;
+      padding: 5px 12px;
       font-size: 11px;
       font-weight: 600;
       border-radius: 999px;
@@ -120,43 +121,180 @@
       color: #ffffff;
       border-color: #111827;
     }
+
+    /* KHUNG QUÉT CAMERA CHUYÊN NGHIỆP */
     .scanner-panel {
       margin-bottom: 12px;
       padding: 12px;
-      border-radius: 18px;
+      border-radius: 20px;
       border: 1px solid #fed7aa;
-      background-color: #fffaf7;
-    }
-    #qrReader {
-      width: 100%;
-      border-radius: 14px;
-      overflow: hidden;
       background-color: #111827;
-      min-height: 60px;
+      color: #f9fafb;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
     }
-    .scanner-bar {
+    .scanner-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 8px;
-      font-size: 11px;
-      color: #6b7280;
       gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .scanner-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: rgba(234, 88, 42, 0.18);
+      color: #fdba74;
+      border: 1px solid rgba(253, 186, 116, 0.35);
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background-color: #ea582a;
+      animation: pulseDot 1.3s infinite ease-in-out;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+    .camera-select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #374151;
+      background-color: #1f2937;
+      color: #f9fafb;
+      font-size: 11px;
+      font-family: inherit;
+      max-width: 190px;
+    }
+    .camera-select:focus {
+      outline: none;
+      border-color: #ea582a;
+    }
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: #030712;
+      min-height: 220px;
+    }
+    #qrReader {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    #qrReader video {
+      border-radius: 16px;
+      object-fit: cover;
+    }
+    .reticle-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .reticle-box {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      border-radius: 20px;
+      border: 1.5px dashed rgba(253, 186, 116, 0.55);
+      box-shadow: 0 0 0 999px rgba(3, 7, 18, 0.32);
+    }
+    .scan-laser {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #ea582a, #fdba74, #ea582a, transparent);
+      box-shadow: 0 0 10px #ea582a;
+      animation: scanSweep 2s infinite ease-in-out;
+    }
+    @keyframes scanSweep {
+      0% { top: 14px; }
+      50% { top: calc(100% - 16px); }
+      100% { top: 14px; }
+    }
+    .scanner-last-box {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background-color: #1f2937;
+      border: 1px solid #374151;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .last-code-label {
+      color: #9ca3af;
+      font-size: 11px;
+    }
+    .last-code-value {
+      color: #fdba74;
+      font-weight: 700;
+      word-break: break-all;
+    }
+    .scanner-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .scanner-status-text {
+      font-size: 11px;
+      color: #d1d5db;
+      flex: 1 1 100%;
+    }
+    .btn-tool {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 999px;
+      background-color: #1f2937;
+      color: #f9fafb;
+      border: 1px solid #4b5563;
+      box-shadow: none;
+    }
+    .btn-tool:hover {
+      background-color: #374151;
+      transform: none;
+    }
+    .btn-tool.torch-on {
+      background-color: #fff1eb;
+      color: #c2410c;
+      border-color: #fdba74;
     }
     .btn-stop-scan {
       width: auto;
-      padding: 5px 12px;
+      padding: 6px 14px;
       font-size: 11px;
+      font-weight: 600;
       border-radius: 999px;
-      background-color: #f3f4f6;
-      color: #374151;
-      border: 1px solid #d1d5db;
+      background-color: #ea582a;
+      color: #ffffff;
+      border: none;
       box-shadow: none;
     }
     .btn-stop-scan:hover {
-      background-color: #e5e7eb;
+      background-color: #d94a1e;
       transform: none;
     }
+
     input[type="text"], input[type="password"], textarea {
       width: 100%;
       padding: 11px 14px;
@@ -371,10 +509,36 @@
             </div>
           </div>
 
+          <!-- KHUNG QUÉT CAMERA CHUYÊN NGHIỆP -->
           <div class="scanner-panel screen-hidden" id="scannerPanel">
-            <div id="qrReader"></div>
-            <div class="scanner-bar">
-              <span id="scanHintText">Đưa mã QR / mã vạch vào khung camera để quét liên tục.</span>
+            <div class="scanner-top">
+              <div class="scanner-live-pill">
+                <span class="live-dot"></span>
+                <span id="scanSessionCount">Đã quét: 0 mã</span>
+              </div>
+              <select id="cameraSelect" class="camera-select" onchange="onCameraChange()" aria-label="Chọn camera">
+                <option value="environment">Camera sau</option>
+                <option value="user">Camera trước</option>
+              </select>
+            </div>
+
+            <div class="viewport-wrap">
+              <div id="qrReader"></div>
+              <div class="reticle-overlay">
+                <div class="reticle-box">
+                  <div class="scan-laser"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="scanner-last-box">
+              <span class="last-code-label">Mã vừa quét:</span>
+              <span class="last-code-value" id="lastScannedDisplay">Chưa có</span>
+            </div>
+
+            <div class="scanner-controls">
+              <div class="scanner-status-text" id="scanHintText">Đưa mã QR hoặc mã vạch vào khung ngắm để quét liên tục.</div>
+              <button type="button" class="btn-tool" id="torchBtn" onclick="toggleTorch()">🔦 Đèn flash</button>
               <button type="button" class="btn-stop-scan" onclick="stopCameraScanner()">Tắt camera</button>
             </div>
           </div>
@@ -416,6 +580,10 @@
     const scannerPanel = document.getElementById('scannerPanel');
     const toggleScanBtn = document.getElementById('toggleScanBtn');
     const scanHintText = document.getElementById('scanHintText');
+    const cameraSelect = document.getElementById('cameraSelect');
+    const torchBtn = document.getElementById('torchBtn');
+    const lastScannedDisplay = document.getElementById('lastScannedDisplay');
+    const scanSessionCount = document.getElementById('scanSessionCount');
 
     let currentUser = null;
     let nhanVienList = [];
@@ -424,8 +592,50 @@
 
     let html5QrCode = null;
     let isScanning = false;
+    let isTorchOn = false;
+    let sessionScannedTotal = 0;
     let lastScannedCode = '';
     let lastScannedTime = 0;
+    let audioCtx = null;
+
+    function playScanSound(isDuplicate) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (isDuplicate) {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.setValueAtTime(250, now + 0.09);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(920, now);
+          osc.frequency.setValueAtTime(1240, now + 0.06);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        }
+      } catch (err) {}
+    }
 
     function closeSuggestions() {
       suggestionsBox.style.display = 'none';
@@ -518,6 +728,69 @@
       }
     }
 
+    async function populateCameraDevices() {
+      if (typeof Html5Qrcode === 'undefined' || !Html5Qrcode.getCameras) return;
+      try {
+        const devices = await Html5Qrcode.getCameras();
+        if (Array.isArray(devices) && devices.length > 0) {
+          const previousVal = cameraSelect.value;
+          cameraSelect.innerHTML = '';
+          devices.forEach((cam, idx) => {
+            const opt = document.createElement('option');
+            opt.value = cam.id;
+            opt.textContent = cam.label || `Camera ${idx + 1}`;
+            cameraSelect.appendChild(opt);
+          });
+          if (previousVal && Array.from(cameraSelect.options).some(o => o.value === previousVal)) {
+            cameraSelect.value = previousVal;
+          } else {
+            const rearCam = devices.find(d => /back|rear|environment|sau/i.test(d.label || ''));
+            if (rearCam) {
+              cameraSelect.value = rearCam.id;
+            }
+          }
+        }
+      } catch (err) {}
+    }
+
+    function getSelectedCameraConfig() {
+      const val = cameraSelect.value;
+      if (val === 'environment' || val === 'user') {
+        return { facingMode: val };
+      }
+      return val;
+    }
+
+    async function onCameraChange() {
+      if (!isScanning) return;
+      isTorchOn = false;
+      torchBtn.classList.remove('torch-on');
+      torchBtn.textContent = '🔦 Đèn flash';
+      if (html5QrCode) {
+        try {
+          await html5QrCode.stop();
+        } catch (err) {}
+      }
+      isScanning = false;
+      await startCameraScanner(true);
+    }
+
+    async function toggleTorch() {
+      if (!html5QrCode || !isScanning) return;
+      try {
+        const nextState = !isTorchOn;
+        await html5QrCode.applyVideoConstraints({
+          advanced: [{ torch: nextState }]
+        });
+        isTorchOn = nextState;
+        torchBtn.classList.toggle('torch-on', isTorchOn);
+        torchBtn.textContent = isTorchOn ? '🔦 Tắt flash' : '🔦 Đèn flash';
+        scanHintText.textContent = isTorchOn ? 'Đã bật đèn flash hỗ trợ quét.' : 'Đã tắt đèn flash.';
+      } catch (err) {
+        scanHintText.textContent = 'Thiết bị hoặc trình duyệt này không hỗ trợ điều khiển đèn flash.';
+      }
+    }
+
     function appendScannedCode(rawCode) {
       const code = String(rawCode || '').trim();
       if (!code) return;
@@ -528,34 +801,50 @@
       }
       lastScannedCode = code;
       lastScannedTime = now;
+      lastScannedDisplay.textContent = code;
 
       const existingCodes = parseCodes(maLoTextarea.value);
       if (existingCodes.includes(code)) {
+        playScanSound(true);
         scanHintText.textContent = `Mã "${code}" đã có trong danh sách.`;
         return;
       }
 
+      playScanSound(false);
       existingCodes.push(code);
       maLoTextarea.value = existingCodes.join('\n');
       updateCodeCount();
-      scanHintText.textContent = `Đã quét thêm mã: ${code}`;
+
+      sessionScannedTotal += 1;
+      scanSessionCount.textContent = `Đã quét: ${sessionScannedTotal} mã`;
+      scanHintText.textContent = `Đã thêm mã "${code}" vào danh sách.`;
     }
 
     async function toggleCameraScanner() {
       if (isScanning) {
         await stopCameraScanner();
       } else {
-        await startCameraScanner();
+        await startCameraScanner(false);
       }
     }
 
-    async function startCameraScanner() {
+    async function startCameraScanner(skipDeviceRefresh) {
       if (isScanning) return;
       if (typeof Html5Qrcode === 'undefined') {
         scanHintText.textContent = 'Không tải được thư viện quét QR. Kiểm tra kết nối mạng.';
         scannerPanel.classList.remove('screen-hidden');
         return;
       }
+
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass && !audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          await audioCtx.resume();
+        }
+      } catch (err) {}
 
       scannerPanel.classList.remove('screen-hidden');
       toggleScanBtn.classList.add('active');
@@ -566,16 +855,21 @@
         if (!html5QrCode) {
           html5QrCode = new Html5Qrcode('qrReader');
         }
+
+        if (!skipDeviceRefresh) {
+          await populateCameraDevices();
+        }
+
         await html5QrCode.start(
-          { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 220, height: 220 } },
+          getSelectedCameraConfig(),
+          { fps: 12, qrbox: { width: 190, height: 190 } },
           function(decodedText) {
             appendScannedCode(decodedText);
           },
           function() {}
         );
         isScanning = true;
-        scanHintText.textContent = 'Camera đang bật. Đưa mã QR / mã vạch vào khung quét.';
+        scanHintText.textContent = 'Camera đang hoạt động. Đưa mã vào khung ngắm để quét.';
       } catch (err) {
         isScanning = false;
         toggleScanBtn.classList.remove('active');
@@ -588,6 +882,9 @@
       scannerPanel.classList.add('screen-hidden');
       toggleScanBtn.classList.remove('active');
       toggleScanBtn.textContent = '📷 Scan QR';
+      isTorchOn = false;
+      torchBtn.classList.remove('torch-on');
+      torchBtn.textContent = '🔦 Đèn flash';
 
       if (html5QrCode && isScanning) {
         try {

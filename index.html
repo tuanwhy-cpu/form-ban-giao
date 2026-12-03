@@ -18,10 +18,15 @@
       justify-content: center;
       min-height: 100vh;
     }
+    .container {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
     .card {
       width: 100%;
-      max-width: 440px;
-      height: fit-content;
       background-color: #ffffff;
       border: 1px solid #e2ece6;
       border-radius: 18px;
@@ -45,16 +50,16 @@
     }
     .sub-text {
       font-size: 12px;
-      color: #607d8b;
+      color: #546e7a;
       margin-top: 4px;
     }
     .btn-logout {
       width: auto;
-      padding: 6px 10px;
+      padding: 7px 12px;
       font-size: 12px;
       border-radius: 10px;
       background-color: #eceff1;
-      color: #37474f;
+      color: #263238;
       box-shadow: none;
     }
     .btn-logout:hover {
@@ -122,7 +127,7 @@
       border-radius: 12px;
       box-shadow: 0 8px 20px rgba(38, 50, 56, 0.12);
       z-index: 99;
-      display: none;
+      margin-top: 2px;
     }
     .suggestion-item {
       padding: 9px 12px;
@@ -143,7 +148,7 @@
     .suggestion-empty {
       padding: 10px 12px;
       font-size: 12px;
-      color: #78909c;
+      color: #546e7a;
       text-align: center;
     }
     button {
@@ -167,7 +172,8 @@
       transform: translateY(0);
     }
     button:disabled {
-      background-color: #b0bec5;
+      background-color: #90a4ae;
+      color: #ffffff;
       box-shadow: none;
       transform: none;
       cursor: not-allowed;
@@ -177,57 +183,55 @@
       padding: 11px 12px;
       border-radius: 12px;
       font-size: 13px;
-      display: none;
       line-height: 1.45;
+      background-color: #f1f5f3;
+      color: #37474f;
+      border: 1px solid #dce6e0;
     }
     .success {
       background-color: #e8f5e9;
-      color: #2e7d32;
+      color: #1b5e20;
       border: 1px solid #c8e6c9;
     }
     .warning {
       background-color: #fff8e1;
-      color: #8d6e00;
+      color: #6d4c00;
       border: 1px solid #ffecb3;
     }
     .error {
       background-color: #ffebee;
-      color: #c62828;
+      color: #b71c1c;
       border: 1px solid #ffcdd2;
     }
     .hint {
       font-size: 11px;
-      color: #607d8b;
+      color: #546e7a;
       margin-top: 6px;
       line-height: 1.4;
     }
     .footer-note {
-      margin-top: 14px;
-      padding: 9px 12px;
+      padding: 10px 12px;
       background-color: #eef5f0;
       border: 1px solid #d7e7dc;
       border-radius: 12px;
       font-size: 12px;
-      color: #455a64;
+      color: #37474f;
       text-align: center;
     }
     .footer-note strong {
-      color: #2e7d32;
+      color: #1b5e20;
       font-weight: 600;
-    }
-    .hidden {
-      display: none;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <!-- KHUNG ĐĂNG NHẬP APP -->
-    <div id="loginView">
+  <div class="container">
+    <!-- KHUNG ĐĂNG NHẬP -->
+    <div class="card" id="loginCard">
       <div class="header">
         <div>
           <h2>Đăng Nhập Hệ Thống</h2>
-          <div class="sub-text">Vui lòng đăng nhập để sử dụng Form Bàn Giao</div>
+          <div class="sub-text">Đăng nhập để xác thực người bàn giao lô hàng</div>
         </div>
       </div>
 
@@ -245,20 +249,25 @@
         <button type="submit" id="loginBtn">Đăng Nhập</button>
       </form>
 
-      <div id="loginStatus" class="status-box"></div>
+      <div id="loginStatus" class="status-box">Chưa đăng nhập. Vui lòng nhập tài khoản và mật khẩu.</div>
     </div>
 
-    <!-- KHUNG FORM BÀN GIAO CHÍNH -->
-    <div id="appView" class="hidden">
+    <!-- KHUNG BÀN GIAO LÔ HÀNG -->
+    <div class="card" id="appCard">
       <div class="header">
         <div>
           <h2>Form Bàn Giao Nhanh</h2>
-          <div class="sub-text" id="currentUserText"></div>
+          <div class="sub-text" id="currentUserText">Người bàn giao: Chưa đăng nhập</div>
         </div>
         <button type="button" class="btn-logout" onclick="handleLogout()">Đăng xuất</button>
       </div>
 
       <form id="handoverForm" onsubmit="handleFormSubmit(event)">
+        <div class="form-group">
+          <label for="nguoiBanGiaoInput">Người bàn giao lô hàng</label>
+          <input type="text" id="nguoiBanGiaoInput" readonly placeholder="Tự động lấy từ tài khoản đăng nhập">
+        </div>
+
         <div class="form-group">
           <div class="label-row">
             <label for="nguoiNhan">Người nhận lô *</label>
@@ -270,7 +279,9 @@
             required
             autocomplete="off"
           >
-          <div id="suggestionsBox" class="suggestions-box"></div>
+          <div id="suggestionsBox" class="suggestions-box">
+            <div class="suggestion-empty">Bấm vào ô để xem gợi ý nhân viên</div>
+          </div>
         </div>
 
         <div class="form-group">
@@ -288,7 +299,7 @@
         <button type="submit" id="submitBtn">Lưu Bàn Giao</button>
       </form>
 
-      <div id="status" class="status-box"></div>
+      <div id="status" class="status-box">Sẵn sàng ghi nhận bàn giao lô hàng.</div>
     </div>
 
     <div class="footer-note">
@@ -300,38 +311,51 @@
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZjnbpHrTZX33cXEFSLoKK8iV3QnCmZtmAHXfI48kIn5YnEH3-FJ75y9K063BfPpg/exec';
     const SESSION_KEY = 'ban_giao_auth_user';
 
-    const loginView = document.getElementById('loginView');
-    const appView = document.getElementById('appView');
     const loginStatus = document.getElementById('loginStatus');
     const currentUserText = document.getElementById('currentUserText');
+    const nguoiBanGiaoInput = document.getElementById('nguoiBanGiaoInput');
 
     const nguoiNhanInput = document.getElementById('nguoiNhan');
     const suggestionsBox = document.getElementById('suggestionsBox');
     const maLoTextarea = document.getElementById('maLoList');
     const codeCountBadge = document.getElementById('codeCount');
+    const submitBtn = document.getElementById('submitBtn');
 
+    let currentUser = null;
     let nhanVienList = [];
     let filteredList = [];
     let activeIndex = -1;
 
-    function showAppForUser(user) {
-      loginView.classList.add('hidden');
-      appView.classList.remove('hidden');
-      currentUserText.textContent = `Tài khoản: ${user.displayName || user.username}`;
-      loadNhanVienList();
-      nguoiNhanInput.focus();
+    function getHandoverPersonName(user) {
+      if (!user) return '';
+      return String(user.displayName || user.username || '').trim();
     }
 
-    function showLoginScreen() {
-      appView.classList.add('hidden');
-      loginView.classList.remove('hidden');
-      document.getElementById('loginPassword').value = '';
-      document.getElementById('loginUsername').focus();
+    function applyUserSession(user) {
+      currentUser = user && user.username ? user : null;
+      const personName = getHandoverPersonName(currentUser);
+
+      if (personName) {
+        currentUserText.textContent = `Người bàn giao: ${personName}`;
+        nguoiBanGiaoInput.value = personName;
+        submitBtn.disabled = false;
+        loginStatus.className = 'status-box success';
+        loginStatus.textContent = `✅ Đã đăng nhập với tài khoản: ${personName}`;
+        loadNhanVienList();
+      } else {
+        currentUserText.textContent = 'Người bàn giao: Chưa đăng nhập (vui lòng đăng nhập ở khung trên)';
+        nguoiBanGiaoInput.value = '';
+        submitBtn.disabled = true;
+      }
     }
 
     function handleLogout() {
       sessionStorage.removeItem(SESSION_KEY);
-      showLoginScreen();
+      applyUserSession(null);
+      loginStatus.className = 'status-box';
+      loginStatus.textContent = 'Đã đăng xuất. Vui lòng nhập tài khoản và mật khẩu.';
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginUsername').focus();
     }
 
     async function handleLoginSubmit(e) {
@@ -340,9 +364,10 @@
       const username = document.getElementById('loginUsername').value.trim();
       const password = document.getElementById('loginPassword').value.trim();
 
-      loginStatus.style.display = 'none';
       loginBtn.disabled = true;
       loginBtn.textContent = 'Đang kiểm tra...';
+      loginStatus.className = 'status-box';
+      loginStatus.textContent = 'Đang xác thực tài khoản...';
 
       try {
         const response = await fetch(SCRIPT_URL, {
@@ -361,9 +386,9 @@
         }
 
         sessionStorage.setItem(SESSION_KEY, JSON.stringify(res.user));
-        showAppForUser(res.user);
+        applyUserSession(res.user);
+        nguoiNhanInput.focus();
       } catch (err) {
-        loginStatus.style.display = 'block';
         loginStatus.className = 'status-box error';
         loginStatus.textContent = '❌ ' + (err && err.message ? err.message : String(err));
       } finally {
@@ -397,7 +422,6 @@
 
       if (filteredList.length === 0) {
         suggestionsBox.innerHTML = '<div class="suggestion-empty">Không tìm thấy nhân viên phù hợp</div>';
-        suggestionsBox.style.display = 'block';
         return;
       }
 
@@ -414,8 +438,6 @@
         });
         suggestionsBox.appendChild(item);
       });
-
-      suggestionsBox.style.display = 'block';
     }
 
     function setActiveSuggestion(idx) {
@@ -432,7 +454,6 @@
 
     function selectSuggestion(name) {
       nguoiNhanInput.value = name;
-      suggestionsBox.style.display = 'none';
       activeIndex = -1;
       maLoTextarea.focus();
     }
@@ -446,12 +467,6 @@
     });
 
     nguoiNhanInput.addEventListener('keydown', function(e) {
-      const isOpen = suggestionsBox.style.display === 'block';
-      if (!isOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-        renderSuggestions(nguoiNhanInput.value);
-        return;
-      }
-
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         if (filteredList.length > 0) {
@@ -462,17 +477,9 @@
         if (filteredList.length > 0) {
           setActiveSuggestion((activeIndex - 1 + filteredList.length) % filteredList.length);
         }
-      } else if (e.key === 'Enter' && isOpen && activeIndex >= 0 && filteredList[activeIndex]) {
+      } else if (e.key === 'Enter' && activeIndex >= 0 && filteredList[activeIndex]) {
         e.preventDefault();
         selectSuggestion(filteredList[activeIndex]);
-      } else if (e.key === 'Escape') {
-        suggestionsBox.style.display = 'none';
-      }
-    });
-
-    document.addEventListener('click', function(e) {
-      if (!e.target.closest('.form-group')) {
-        suggestionsBox.style.display = 'none';
       }
     });
 
@@ -505,6 +512,7 @@
         const json = await res.json();
         if (json && json.success && Array.isArray(json.data)) {
           nhanVienList = json.data;
+          renderSuggestions(nguoiNhanInput.value);
         }
       } catch (err) {
         console.error('Lỗi tải danh sách NV:', err);
@@ -517,31 +525,35 @@
       try {
         const saved = sessionStorage.getItem(SESSION_KEY);
         if (saved) {
-          const user = JSON.parse(saved);
-          if (user && user.username) {
-            showAppForUser(user);
+          const parsedUser = JSON.parse(saved);
+          if (parsedUser && parsedUser.username) {
+            applyUserSession(parsedUser);
             return;
           }
         }
       } catch (e) {}
-      showLoginScreen();
+      applyUserSession(null);
     };
 
     async function handleFormSubmit(e) {
       e.preventDefault();
-      const btn = document.getElementById('submitBtn');
       const statusDiv = document.getElementById('status');
+      const nguoiBanGiaoVal = getHandoverPersonName(currentUser);
       const nguoiNhanVal = String(nguoiNhanInput.value || '').trim();
+
+      if (!nguoiBanGiaoVal) {
+        statusDiv.className = 'status-box error';
+        statusDiv.textContent = '❌ Vui lòng đăng nhập trước khi lưu bàn giao lô hàng.';
+        return;
+      }
 
       const codes = parseCodes(maLoTextarea.value);
       if (!nguoiNhanVal) {
-        statusDiv.style.display = 'block';
         statusDiv.className = 'status-box error';
         statusDiv.textContent = '❌ Vui lòng nhập hoặc chọn Người nhận lô.';
         return;
       }
       if (codes.length === 0) {
-        statusDiv.style.display = 'block';
         statusDiv.className = 'status-box error';
         statusDiv.textContent = '❌ Vui lòng nhập ít nhất 1 mã lô.';
         return;
@@ -550,12 +562,15 @@
       const formData = {
         action: 'saveData',
         nguoiNhan: nguoiNhanVal,
+        nguoiBanGiao: nguoiBanGiaoVal,
+        username: currentUser ? String(currentUser.username || '').trim() : '',
+        userDisplayName: currentUser ? String(currentUser.displayName || '').trim() : '',
         maLoList: codes.join('\n'),
         codes: codes
       };
 
-      btn.disabled = true;
-      btn.textContent = 'Đang lưu...';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Đang lưu...';
 
       try {
         const response = await fetch(SCRIPT_URL, {
@@ -573,27 +588,25 @@
           ? `dòng <b>${res.startRow}</b>`
           : `dòng <b>${res.startRow} - ${res.endRow}</b>`;
 
-        statusDiv.style.display = 'block';
         if (res.duplicateCodes && res.duplicateCodes.length > 0) {
           const uniqueDupes = [...new Set(res.duplicateCodes)];
           statusDiv.className = 'status-box warning';
           statusDiv.innerHTML =
-            `🔴 Đã lưu <b>${res.count}</b> mã (${rowRangeText}). Tô đỏ dòng <b>${res.duplicateRows.join(', ')}</b> do trùng mã: <b>${uniqueDupes.join(', ')}</b>`;
+            `🔴 Đã lưu <b>${res.count}</b> mã (${rowRangeText}) bởi <b>${nguoiBanGiaoVal}</b>. Tô đỏ dòng <b>${res.duplicateRows.join(', ')}</b> do trùng mã: <b>${uniqueDupes.join(', ')}</b>`;
         } else {
           statusDiv.className = 'status-box success';
-          statusDiv.innerHTML = `✅ Đã lưu <b>${res.count}</b> mã vào ${rowRangeText}`;
+          statusDiv.innerHTML = `✅ Đã lưu <b>${res.count}</b> mã vào ${rowRangeText} (Người bàn giao: <b>${nguoiBanGiaoVal}</b>)`;
         }
 
         maLoTextarea.value = '';
         updateCodeCount();
         maLoTextarea.focus();
       } catch (err) {
-        statusDiv.style.display = 'block';
         statusDiv.className = 'status-box error';
         statusDiv.textContent = '❌ Lỗi: ' + (err && err.message ? err.message : String(err));
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Lưu Bàn Giao';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Lưu Bàn Giao';
       }
     }
   </script>

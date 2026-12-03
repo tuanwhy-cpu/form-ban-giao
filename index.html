@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Form Bàn Giao Nhanh</title>
+  <title>Đăng nhập & Bàn Giao Nhanh</title>
   <style>
     * {
       box-sizing: border-box;
@@ -29,15 +29,37 @@
       box-shadow: 0 6px 20px rgba(38, 50, 56, 0.06);
     }
     .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       margin-bottom: 16px;
       padding-bottom: 10px;
       border-bottom: 1px solid #eef4f0;
+      gap: 10px;
     }
     .header h2 {
       margin: 0;
       font-size: 17px;
       font-weight: 700;
       color: #1f3a2d;
+    }
+    .sub-text {
+      font-size: 12px;
+      color: #607d8b;
+      margin-top: 4px;
+    }
+    .btn-logout {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+      background-color: #eceff1;
+      color: #37474f;
+      box-shadow: none;
+    }
+    .btn-logout:hover {
+      background-color: #cfd8dc;
+      transform: none;
     }
     .form-group {
       margin-bottom: 14px;
@@ -62,7 +84,7 @@
       padding: 3px 10px;
       border-radius: 999px;
     }
-    input[type="text"], textarea {
+    input[type="text"], input[type="password"], textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid #cfd8dc;
@@ -78,11 +100,11 @@
       resize: vertical;
       line-height: 1.45;
     }
-    input[type="text"]:hover, textarea:hover {
+    input[type="text"]:hover, input[type="password"]:hover, textarea:hover {
       border-color: #a5d6a7;
       background-color: #ffffff;
     }
-    input[type="text"]:focus, textarea:focus {
+    input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
       outline: none;
       background-color: #ffffff;
       border-color: #43a047;
@@ -150,7 +172,7 @@
       transform: none;
       cursor: not-allowed;
     }
-    #status {
+    .status-box {
       margin-top: 14px;
       padding: 11px 12px;
       border-radius: 12px;
@@ -193,45 +215,81 @@
       color: #2e7d32;
       font-weight: 600;
     }
+    .hidden {
+      display: none;
+    }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="header">
-      <h2>Form Bàn Giao Nhanh</h2>
+    <!-- KHUNG ĐĂNG NHẬP APP -->
+    <div id="loginView">
+      <div class="header">
+        <div>
+          <h2>Đăng Nhập Hệ Thống</h2>
+          <div class="sub-text">Vui lòng đăng nhập để sử dụng Form Bàn Giao</div>
+        </div>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+        <div class="form-group">
+          <label for="loginUsername">Tài khoản *</label>
+          <input type="text" id="loginUsername" placeholder="Nhập tài khoản..." required autocomplete="username">
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Mật khẩu *</label>
+          <input type="password" id="loginPassword" placeholder="Nhập mật khẩu..." required autocomplete="current-password">
+        </div>
+
+        <button type="submit" id="loginBtn">Đăng Nhập</button>
+      </form>
+
+      <div id="loginStatus" class="status-box"></div>
     </div>
 
-    <form id="handoverForm" onsubmit="handleFormSubmit(event)">
-      <div class="form-group">
-        <div class="label-row">
-          <label for="nguoiNhan">Người nhận lô *</label>
+    <!-- KHUNG FORM BÀN GIAO CHÍNH -->
+    <div id="appView" class="hidden">
+      <div class="header">
+        <div>
+          <h2>Form Bàn Giao Nhanh</h2>
+          <div class="sub-text" id="currentUserText"></div>
         </div>
-        <input
-          type="text"
-          id="nguoiNhan"
-          placeholder="Gõ tên hoặc mã NV để tìm gợi ý..."
-          required
-          autocomplete="off"
-        >
-        <div id="suggestionsBox" class="suggestions-box"></div>
+        <button type="button" class="btn-logout" onclick="handleLogout()">Đăng xuất</button>
       </div>
 
-      <div class="form-group">
-        <div class="label-row">
-          <label for="maLoList">Mã lô *</label>
-          <span class="badge" id="codeCount">0 mã</span>
+      <form id="handoverForm" onsubmit="handleFormSubmit(event)">
+        <div class="form-group">
+          <div class="label-row">
+            <label for="nguoiNhan">Người nhận lô *</label>
+          </div>
+          <input
+            type="text"
+            id="nguoiNhan"
+            placeholder="Gõ tên hoặc mã NV để tìm gợi ý..."
+            required
+            autocomplete="off"
+          >
+          <div id="suggestionsBox" class="suggestions-box"></div>
         </div>
-        <textarea id="maLoList" placeholder="Quét hoặc nhập nhiều mã lô, mỗi mã 1 dòng..." required autocomplete="off"></textarea>
-        <div class="hint">
-          • Mỗi dòng là 1 mã lô.<br>
-          • Nhấn <b>Ctrl + Enter</b> (hoặc bấm Lưu Bàn Giao) để lưu toàn bộ.
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="maLoList">Mã lô *</label>
+            <span class="badge" id="codeCount">0 mã</span>
+          </div>
+          <textarea id="maLoList" placeholder="Quét hoặc nhập nhiều mã lô, mỗi mã 1 dòng..." required autocomplete="off"></textarea>
+          <div class="hint">
+            • Mỗi dòng là 1 mã lô.<br>
+            • Nhấn <b>Ctrl + Enter</b> (hoặc bấm Lưu Bàn Giao) để lưu toàn bộ.
+          </div>
         </div>
-      </div>
 
-      <button type="submit" id="submitBtn">Lưu Bàn Giao</button>
-    </form>
+        <button type="submit" id="submitBtn">Lưu Bàn Giao</button>
+      </form>
 
-    <div id="status"></div>
+      <div id="status" class="status-box"></div>
+    </div>
 
     <div class="footer-note">
       Người lập / Ghi chú: <strong>F3198_Dương Văn Tuấn</strong>
@@ -239,8 +297,13 @@
   </div>
 
   <script>
-    // DÁN LINK WEB APP GOOGLE APPS SCRIPT CỦA BẠN VÀO DƯỚI ĐÂY:
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZjnbpHrTZX33cXEFSLoKK8iV3QnCmZtmAHXfI48kIn5YnEH3-FJ75y9K063BfPpg/exec';
+    const SESSION_KEY = 'ban_giao_auth_user';
+
+    const loginView = document.getElementById('loginView');
+    const appView = document.getElementById('appView');
+    const loginStatus = document.getElementById('loginStatus');
+    const currentUserText = document.getElementById('currentUserText');
 
     const nguoiNhanInput = document.getElementById('nguoiNhan');
     const suggestionsBox = document.getElementById('suggestionsBox');
@@ -250,6 +313,64 @@
     let nhanVienList = [];
     let filteredList = [];
     let activeIndex = -1;
+
+    function showAppForUser(user) {
+      loginView.classList.add('hidden');
+      appView.classList.remove('hidden');
+      currentUserText.textContent = `Tài khoản: ${user.displayName || user.username}`;
+      loadNhanVienList();
+      nguoiNhanInput.focus();
+    }
+
+    function showLoginScreen() {
+      appView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginUsername').focus();
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      showLoginScreen();
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const loginBtn = document.getElementById('loginBtn');
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+
+      loginStatus.style.display = 'none';
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Đang kiểm tra...';
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'login',
+            username: username,
+            password: password
+          })
+        });
+
+        const res = await response.json();
+        if (!res || !res.success) {
+          throw new Error((res && res.message) || 'Đăng nhập thất bại.');
+        }
+
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(res.user));
+        showAppForUser(res.user);
+      } catch (err) {
+        loginStatus.style.display = 'block';
+        loginStatus.className = 'status-box error';
+        loginStatus.textContent = '❌ ' + (err && err.message ? err.message : String(err));
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Đăng Nhập';
+      }
+    }
 
     function normalizeText(str) {
       return String(str || '')
@@ -376,15 +497,11 @@
       }
     });
 
-    window.onload = async function() {
-      if (!SCRIPT_URL || SCRIPT_URL.includes('YOUR_DEPLOYMENT_ID')) {
-        nguoiNhanInput.placeholder = 'Chưa cấu hình SCRIPT_URL';
-        return;
-      }
-
+    async function loadNhanVienList() {
       nguoiNhanInput.placeholder = 'Đang tải danh sách nhân viên...';
       try {
-        const res = await fetch(`${SCRIPT_URL}?action=getNhanVien`);
+        const url = `${SCRIPT_URL}?action=getNhanVien&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: 'no-store' });
         const json = await res.json();
         if (json && json.success && Array.isArray(json.data)) {
           nhanVienList = json.data;
@@ -394,6 +511,20 @@
       } finally {
         nguoiNhanInput.placeholder = 'Gõ tên hoặc mã NV để tìm gợi ý...';
       }
+    }
+
+    window.onload = function() {
+      try {
+        const saved = sessionStorage.getItem(SESSION_KEY);
+        if (saved) {
+          const user = JSON.parse(saved);
+          if (user && user.username) {
+            showAppForUser(user);
+            return;
+          }
+        }
+      } catch (e) {}
+      showLoginScreen();
     };
 
     async function handleFormSubmit(e) {
@@ -402,28 +533,22 @@
       const statusDiv = document.getElementById('status');
       const nguoiNhanVal = String(nguoiNhanInput.value || '').trim();
 
-      if (!SCRIPT_URL || SCRIPT_URL.includes('YOUR_DEPLOYMENT_ID')) {
-        statusDiv.style.display = 'block';
-        statusDiv.className = 'error';
-        statusDiv.textContent = '❌ Bạn chưa dán link Web App vào biến SCRIPT_URL trong index.html.';
-        return;
-      }
-
       const codes = parseCodes(maLoTextarea.value);
       if (!nguoiNhanVal) {
         statusDiv.style.display = 'block';
-        statusDiv.className = 'error';
+        statusDiv.className = 'status-box error';
         statusDiv.textContent = '❌ Vui lòng nhập hoặc chọn Người nhận lô.';
         return;
       }
       if (codes.length === 0) {
         statusDiv.style.display = 'block';
-        statusDiv.className = 'error';
+        statusDiv.className = 'status-box error';
         statusDiv.textContent = '❌ Vui lòng nhập ít nhất 1 mã lô.';
         return;
       }
 
       const formData = {
+        action: 'saveData',
         nguoiNhan: nguoiNhanVal,
         maLoList: codes.join('\n'),
         codes: codes
@@ -433,7 +558,6 @@
       btn.textContent = 'Đang lưu...';
 
       try {
-        // Dùng text/plain để tránh lỗi CORS preflight khi gọi Google Apps Script Web App
         const response = await fetch(SCRIPT_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -452,11 +576,11 @@
         statusDiv.style.display = 'block';
         if (res.duplicateCodes && res.duplicateCodes.length > 0) {
           const uniqueDupes = [...new Set(res.duplicateCodes)];
-          statusDiv.className = 'warning';
+          statusDiv.className = 'status-box warning';
           statusDiv.innerHTML =
             `🔴 Đã lưu <b>${res.count}</b> mã (${rowRangeText}). Tô đỏ dòng <b>${res.duplicateRows.join(', ')}</b> do trùng mã: <b>${uniqueDupes.join(', ')}</b>`;
         } else {
-          statusDiv.className = 'success';
+          statusDiv.className = 'status-box success';
           statusDiv.innerHTML = `✅ Đã lưu <b>${res.count}</b> mã vào ${rowRangeText}`;
         }
 
@@ -465,7 +589,7 @@
         maLoTextarea.focus();
       } catch (err) {
         statusDiv.style.display = 'block';
-        statusDiv.className = 'error';
+        statusDiv.className = 'status-box error';
         statusDiv.textContent = '❌ Lỗi: ' + (err && err.message ? err.message : String(err));
       } finally {
         btn.disabled = false;

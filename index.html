@@ -1043,6 +1043,8 @@
     let filteredList = [];
     let activeIndex = -1;
     let dashboardRecords = [];
+    let isLoadingNhanVien = false;
+    let lastNhanVienFetchTime = 0;
 
     let html5QrCode = null;
     let isScanning = false;
@@ -1078,6 +1080,7 @@
         handoverTabView.classList.remove('screen-hidden');
         tabDashboardBtn.classList.remove('active');
         tabHandoverBtn.classList.add('active');
+        loadNhanVienList(true);
       }
     }
 
@@ -1141,7 +1144,6 @@
       currentUserText.textContent = `Người bàn giao: ${personName}`;
       nguoiBanGiaoInput.value = personName;
       switchAppTab('handover');
-      loadNhanVienList();
       nguoiNhanInput.focus();
     }
 
@@ -1559,6 +1561,7 @@
 
     nguoiNhanInput.addEventListener('focus', function() {
       renderSuggestions(nguoiNhanInput.value);
+      loadNhanVienList(true);
     });
 
     nguoiNhanInput.addEventListener('input', function() {
@@ -1618,18 +1621,37 @@
       }
     });
 
-    async function loadNhanVienList() {
-      nguoiNhanInput.placeholder = 'Đang tải danh sách nhân viên...';
+    async function loadNhanVienList(forceRefresh = false) {
+      const now = Date.now();
+      if (isLoadingNhanVien) return;
+      if (!forceRefresh && nhanVienList.length > 0 && now - lastNhanVienFetchTime < 5000) {
+        return;
+      }
+
+      isLoadingNhanVien = true;
+      const hadExisting = nhanVienList.length > 0;
+      if (!hadExisting) {
+        nguoiNhanInput.placeholder = 'Đang tải danh sách nhân viên...';
+      }
+
       try {
         const url = `${SCRIPT_URL}?action=getNhanVien&_t=${Date.now()}`;
         const res = await fetch(url, { cache: 'no-store' });
         const json = await res.json();
         if (json && json.success && Array.isArray(json.data)) {
-          nhanVienList = json.data;
+          nhanVienList = json.data
+            .map(name => String(name == null ? '' : name).trim())
+            .filter(Boolean);
+          lastNhanVienFetchTime = Date.now();
+
+          if (suggestionsBox.style.display === 'block') {
+            renderSuggestions(nguoiNhanInput.value);
+          }
         }
       } catch (err) {
         console.error('Lỗi tải danh sách NV:', err);
       } finally {
+        isLoadingNhanVien = false;
         nguoiNhanInput.placeholder = 'Gõ tên hoặc mã NV để tìm gợi ý...';
       }
     }

@@ -771,6 +771,18 @@
       border: 1px solid #e5e7eb;
       word-break: break-all;
     }
+    .code-chip.duplicate-chip {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.12);
+    }
+    .dash-dup-note {
+      font-size: 11px;
+      font-weight: 600;
+      color: #b91c1c;
+      margin-top: 6px;
+    }
     .dash-empty {
       padding: 20px 14px;
       text-align: center;
@@ -1327,6 +1339,15 @@
         return nvNorm.includes(queryNorm) || codesNorm.includes(queryNorm);
       });
 
+      const globalCodeCount = new Map();
+      filtered.forEach(item => {
+        (item.codes || []).forEach(code => {
+          const key = String(code || '').trim().toLowerCase();
+          if (!key) return;
+          globalCodeCount.set(key, (globalCodeCount.get(key) || 0) + 1);
+        });
+      });
+
       const totalLots = filtered.reduce((sum, item) => sum + Number(item.count || 0), 0);
       dashTotalLots.textContent = totalLots;
       dashTotalStaff.textContent = filtered.length;
@@ -1365,15 +1386,33 @@
 
         const codesWrap = document.createElement('div');
         codesWrap.className = 'dash-codes-wrap';
+
+        let dupInCard = 0;
         (item.codes || []).forEach(code => {
+          const key = String(code || '').trim().toLowerCase();
+          const totalTimes = globalCodeCount.get(key) || 0;
+          const isDup = totalTimes > 1;
+
           const chip = document.createElement('span');
-          chip.className = 'code-chip';
-          chip.textContent = code;
+          chip.className = isDup ? 'code-chip duplicate-chip' : 'code-chip';
+          chip.textContent = isDup ? `${code} (×${totalTimes})` : code;
+          if (isDup) {
+            dupInCard += 1;
+            chip.title = `Mã lô trùng (xuất hiện ${totalTimes} lần)`;
+          }
           codesWrap.appendChild(chip);
         });
 
         card.appendChild(top);
         card.appendChild(codesWrap);
+
+        if (dupInCard > 0) {
+          const dupNote = document.createElement('div');
+          dupNote.className = 'dash-dup-note';
+          dupNote.textContent = `⚠ Có ${dupInCard} mã lô trùng được tô đỏ`;
+          card.appendChild(dupNote);
+        }
+
         dashListContainer.appendChild(card);
       });
     }

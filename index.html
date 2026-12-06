@@ -233,6 +233,17 @@
       color: #6b7280;
       margin-top: 4px;
     }
+    .role-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background-color: #e6f6fa;
+      color: #1d6f87;
+      border: 1px solid #bae6fd;
+    }
     .btn-logout {
       width: auto;
       padding: 8px 14px;
@@ -259,6 +270,9 @@
       border-radius: 999px;
       margin-bottom: 16px;
       border: 1px solid #e5e7eb;
+    }
+    .nav-tabs.single-tab {
+      grid-template-columns: 1fr;
     }
     .nav-tab-btn {
       width: 100%;
@@ -1005,6 +1019,7 @@
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZjnbpHrTZX33cXEFSLoKK8iV3QnCmZtmAHXfI48kIn5YnEH3-FJ75y9K063BfPpg/exec';
     const SESSION_KEY = 'ban_giao_auth_user';
+    const DASHBOARD_ONLY_ROLES = ['dashboard', 'viewer', 'readonly', 'read_only', 'dashboard_only', 'view_only'];
 
     const loginCard = document.getElementById('loginCard');
     const appCard = document.getElementById('appCard');
@@ -1054,6 +1069,28 @@
     let lastScannedTime = 0;
     let audioCtx = null;
 
+    function isDashboardOnlyUser(user) {
+      const r = String((user && user.role) || '').trim().toLowerCase();
+      return DASHBOARD_ONLY_ROLES.includes(r);
+    }
+
+    function applyRolePermissions(user) {
+      const onlyDash = isDashboardOnlyUser(user);
+      const navTabsEl = document.querySelector('.nav-tabs');
+
+      if (onlyDash) {
+        stopCameraScanner();
+        tabHandoverBtn.classList.add('screen-hidden');
+        handoverTabView.classList.add('screen-hidden');
+        navTabsEl.classList.add('single-tab');
+        tabDashboardBtn.classList.add('active');
+        dashboardTabView.classList.remove('screen-hidden');
+      } else {
+        tabHandoverBtn.classList.remove('screen-hidden');
+        navTabsEl.classList.remove('single-tab');
+      }
+    }
+
     function togglePasswordVisibility() {
       const pwdInput = document.getElementById('loginPassword');
       const toggleBtn = document.getElementById('togglePwdBtn');
@@ -1068,6 +1105,10 @@
 
     function switchAppTab(tabName) {
       closeSuggestions();
+      if (isDashboardOnlyUser(currentUser) && tabName === 'handover') {
+        tabName = 'dashboard';
+      }
+
       if (tabName === 'dashboard') {
         stopCameraScanner();
         handoverTabView.classList.add('screen-hidden');
@@ -1141,10 +1182,19 @@
       appCard.classList.remove('screen-hidden');
       closeSuggestions();
 
-      currentUserText.textContent = `Người bàn giao: ${personName}`;
+      const onlyDash = isDashboardOnlyUser(currentUser);
+      const roleLabel = onlyDash ? 'Chỉ xem Dashboard' : 'Bàn giao & Dashboard';
+      currentUserText.innerHTML = `Tài khoản: <b>${personName}</b> <span class="role-badge">${roleLabel}</span>`;
       nguoiBanGiaoInput.value = personName;
-      switchAppTab('handover');
-      nguoiNhanInput.focus();
+
+      applyRolePermissions(currentUser);
+
+      if (onlyDash) {
+        switchAppTab('dashboard');
+      } else {
+        switchAppTab('handover');
+        nguoiNhanInput.focus();
+      }
     }
 
     function openLoginScreen(messageText, isError) {
@@ -1430,7 +1480,7 @@
     }
 
     async function startCameraScanner(skipDeviceRefresh) {
-      if (isScanning) return;
+      if (isScanning || isDashboardOnlyUser(currentUser)) return;
       if (typeof Html5Qrcode === 'undefined') {
         scanHintText.textContent = 'Không tải được thư viện quét QR. Kiểm tra kết nối mạng.';
         scannerPanel.classList.remove('screen-hidden');
@@ -1675,6 +1725,12 @@
       closeSuggestions();
 
       const statusDiv = document.getElementById('status');
+      if (isDashboardOnlyUser(currentUser)) {
+        statusDiv.className = 'status-box error';
+        statusDiv.textContent = '❌ Tài khoản của bạn chỉ có quyền xem Dashboard.';
+        return;
+      }
+
       const nguoiBanGiaoVal = getHandoverPersonName(currentUser);
       const nguoiNhanVal = String(nguoiNhanInput.value || '').trim();
 
@@ -1701,6 +1757,7 @@
         nguoiBanGiao: nguoiBanGiaoVal,
         username: currentUser ? String(currentUser.username || '').trim() : '',
         userDisplayName: currentUser ? String(currentUser.displayName || '').trim() : '',
+        role: currentUser ? String(currentUser.role || 'full').trim() : 'full',
         maLoList: codes.join('\n'),
         codes: codes
       };
